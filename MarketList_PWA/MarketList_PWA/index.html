@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b45"><meta name="description" content="MarketList smart shopping list app. Create lists, track budget and shop offline."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="MarketList"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon-192.svg"><title>MarketList — Smart Shopping</title>
+<style>
+:root{--green:#176b45;--green2:#23885b;--mint:#eaf6ef;--ink:#193329;--muted:#718078;--line:#e3ece6;--bg:#f5f8f5;--white:#fff;--red:#d84d4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(125deg,#145b3c,#269363);color:white;padding:24px 18px 28px;border-radius:0 0 26px 26px}
+.top{max-width:980px;margin:auto;display:flex;justify-content:space-between;align-items:center}.brand{font-size:22px;font-weight:800;letter-spacing:.2px}.tag{opacity:.85;font-size:12px}.pill{background:#ffffff25;border:1px solid #ffffff45;border-radius:30px;padding:7px 11px;font-size:12px}
+.hero{max-width:980px;margin:22px auto 0}.hero h1{font-size:27px;margin:0 0 5px}.hero p{margin:0;opacity:.85}
+main{max-width:980px;margin:-1px auto 40px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:3px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #163e2910}
+h2{font-size:16px;margin:0 0 13px}.formgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr auto;gap:8px}
+input,select,button{font:inherit}input,select{min-width:0;width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #23885b18}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--green);color:white;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.06)}button.secondary{background:var(--mint);color:var(--green)}button.danger{background:#fff0f0;color:var(--red)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input{flex:1;min-width:150px}.toolbar select{width:auto;min-width:140px}
+.list{display:flex;flex-direction:column;gap:8px}.item{display:grid;grid-template-columns:auto 1fr auto auto;gap:11px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:13px}.item.done{background:#f7faf8;opacity:.65}.item.done .name{text-decoration:line-through}.check{width:19px;height:19px;accent-color:var(--green)}.name{font-weight:700}.meta{font-size:12px;color:var(--muted);margin-top:3px}.price{text-align:right;font-weight:750;white-space:nowrap}.actions{display:flex;gap:5px}.iconbtn{padding:7px 9px;background:#f0f5f1;color:var(--green);font-size:13px}.empty{text-align:center;padding:28px;color:var(--muted)}.footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.catdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#65ad7c;margin-right:5px}
+@media(max-width:680px){.formgrid{grid-template-columns:1fr 1fr}.formgrid input:first-child{grid-column:1/-1}.formgrid button{grid-column:1/-1}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:17px}.item{grid-template-columns:auto 1fr auto}.actions{grid-column:2/-1;justify-content:flex-end}.price{grid-column:3;grid-row:1}.hero h1{font-size:23px}main{padding:13px}}
+</style></head>
+<body>
+<header><div class="top"><div><div class="brand">🛍️ MarketList</div><div class="tag">Your smart shopping companion</div></div><div style="display:flex;gap:8px;align-items:center"><button id="installBtn" class="secondary" style="display:none;background:#fff;color:#176b45;padding:8px 11px">Install App</button><span class="pill" id="connectionStatus">● Offline ready</span></div></div>
+<div class="hero"><h1>Aaj kya-kya khareedna hai?</h1><p>List banao, budget dekho aur shopping ko simple rakho.</p></div></header>
+<main>
+<section class="stats">
+ <div class="stat"><small>Total items</small><strong id="totalItems">0</strong></div>
+ <div class="stat"><small>Completed</small><strong id="doneItems">0</strong></div>
+ <div class="stat"><small>Estimated total</small><strong id="totalCost">₹0</strong></div>
+</section>
+<section class="panel">
+ <h2>＋ Naya item add karein</h2>
+ <form id="addForm" class="formgrid">
+  <input id="itemName" placeholder="Item ka naam (jaise Aata)" required>
+  <input id="qty" type="number" min="0.01" step="0.01" value="1" aria-label="Quantity">
+  <input id="price" type="number" min="0" step="0.01" placeholder="Price ₹">
+  <select id="category"><option>Grocery</option><option>Vegetables</option><option>Fruits</option><option>Dairy</option><option>Household</option><option>Personal Care</option><option>Other</option></select>
+  <button type="submit">Add item</button>
+ </form>
+</section>
+<section class="panel">
+ <div class="toolbar"><input id="search" placeholder="🔎 List mein search karein..."><select id="filter"><option value="all">All items</option><option value="pending">Pending</option><option value="done">Completed</option></select><select id="catFilter"><option value="all">All categories</option><option>Grocery</option><option>Vegetables</option><option>Fruits</option><option>Dairy</option><option>Household</option><option>Personal Care</option><option>Other</option></select></div>
+ <div id="items" class="list"></div>
+ <div class="footer" style="margin-top:14px"><span id="progress">0 of 0 completed</span><div style="display:flex;gap:7px"><button class="secondary" id="clearDone">Clear completed</button><button class="danger" id="clearAll">Clear all</button></div></div>
+</section>
+</main>
+<script>
+const KEY='marketlist-v1';let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id);const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function render(){
+ const q=$('search').value.toLowerCase(),f=$('filter').value,c=$('catFilter').value;
+ const visible=items.filter(x=>(x.name.toLowerCase().includes(q))&&(f==='all'||(f==='done'?x.done:!x.done))&&(c==='all'||x.category===c));
+ $('totalItems').textContent=items.length;$('doneItems').textContent=items.filter(x=>x.done).length;
+ $('totalCost').textContent=money(items.reduce((s,x)=>s+x.qty*x.price,0));
+ $('progress').textContent=`${items.filter(x=>x.done).length} of ${items.length} completed`;
+ $('items').innerHTML=visible.length?visible.map(x=>`<div class="item ${x.done?'done':''}">
+ <input class="check" type="checkbox" ${x.done?'checked':''} aria-label="Complete item" onchange="toggleItem('${x.id}')">
+ <div><div class="name">${esc(x.name)}</div><div class="meta"><span class="catdot"></span>${esc(x.category)} · Qty: ${x.qty}</div></div>
+ <div class="price">${money(x.qty*x.price)}<div class="meta">${money(x.price)} / unit</div></div>
+ <div class="actions"><button class="iconbtn" onclick="editItem('${x.id}')">Edit</button><button class="iconbtn" onclick="deleteItem('${x.id}')">✕</button></div>
+ </div>`).join(''):'<div class="empty">🧺 Abhi koi item nahi hai. Upar se apni shopping list banayein.</div>';
+}
+function esc(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const name=$('itemName').value.trim();if(!name)return;items.unshift({id:Date.now().toString(),name,qty:Math.max(.01,Number($('qty').value)||1),price:Math.max(0,Number($('price').value)||0),category:$('category').value,done:false});$('itemName').value='';$('qty').value=1;$('price').value='';save();$('itemName').focus()});
+window.toggleItem=id=>{const x=items.find(i=>i.id===id);if(x)x.done=!x.done;save()};
+window.deleteItem=id=>{items=items.filter(i=>i.id!==id);save()};
+window.editItem=id=>{const x=items.find(i=>i.id===id);if(!x)return;const name=prompt('Item ka naam:',x.name);if(name===null)return;const qty=prompt('Quantity:',x.qty);if(qty===null)return;const price=prompt('Per unit price (₹):',x.price);if(price===null)return;x.name=name.trim()||x.name;x.qty=Math.max(.01,Number(qty)||x.qty);x.price=Math.max(0,Number(price)||0);save()};
+['search','filter','catFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+$('clearDone').onclick=()=>{items=items.filter(x=>!x.done);save()};
+$('clearAll').onclick=()=>{if(confirm('Puri shopping list delete kar dein?')){items=[];save()}};
+render();
+</script>
+<script>
+(() => {
+  let deferredInstallPrompt = null;
+  const installBtn = document.getElementById('installBtn');
+  const status = document.getElementById('connectionStatus');
+
+  function updateConnectionStatus() {
+    if (status) status.textContent = navigator.onLine ? '● Online · Offline supported' : '● Offline mode';
+  }
+  window.addEventListener('online', updateConnectionStatus);
+  window.addEventListener('offline', updateConnectionStatus);
+  updateConnectionStatus();
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installBtn) installBtn.style.display = 'inline-block';
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) {
+        alert('Install option browser menu mein bhi mil sakta hai: Chrome menu → Install app / Add to Home screen.');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.style.display = 'none';
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    if (installBtn) installBtn.style.display = 'none';
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((error) => {
+        console.error('Service worker registration failed:', error);
+      });
+    });
+  }
+})();
+</script>
+
+</body></html>
